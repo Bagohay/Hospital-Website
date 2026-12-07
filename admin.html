@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Admin and Doctor Dashboard — Manage the live hospital queue, patient bookings, and doctor availability.">
+  <title>Staff Dashboard — MedCare General Hospital</title>
+  <link rel="stylesheet" href="style.css">
+
+  <script src="js/data.js" defer></script>
+  <script src="js/factory.js" defer></script>
+  <script src="js/auth.js" defer></script>
+  <script src="js/hospitalSystem.js" defer></script>
+  <script src="js/helpers.js" defer></script>
+  <script src="js/admin.js" defer></script>
+</head>
+<body>
+  <!-- STAFF HEADER -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html" aria-label="MedCare General home">
+        <span class="brand-mark" aria-hidden="true">+</span>MedCare General
+      </a>
+      <nav aria-label="Staff navigation">
+        <a href="index.html">Home</a>
+        <a href="#queue-monitor">Live Queue</a>
+        <a href="#records-section">All Records</a>
+        <a href="#doctors-panel">Doctors</a>
+      </nav>
+      <div class="header-actions">
+        <span class="user-pill"><strong id="staff-greeting">Staff</strong></span>
+        <button type="button" class="button button-outline header-book" id="logout-btn">Logout</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- LIVE QUEUE CONTROL MONITOR -->
+    <section class="section queue-section" id="queue-monitor" aria-labelledby="queue-heading">
+      <div class="container">
+        <div class="section-intro">
+          <p class="eyebrow">Admin &amp; Doctor Dashboard</p>
+          <h1 id="queue-heading" class="dashboard-title">Live Patient Queue Control</h1>
+          <p>Call the next patient in line (Priority patients are automatically served first), or mark the active consultation complete.</p>
+        </div>
+
+        <div class="queue-monitor">
+          <div class="queue-card queue-card-serving">
+            <span class="queue-card-label">Now Serving</span>
+            <div class="queue-card-body" id="now-serving-info"></div>
+            <button type="button" class="button queue-action-btn" id="complete-current-btn">Mark Completed</button>
+          </div>
+
+          <div class="queue-card queue-card-next">
+            <span class="queue-card-label">Next in Line</span>
+            <div class="queue-card-body" id="next-patient-info"></div>
+            <button type="button" class="button queue-action-btn" id="call-next-btn">Call Next Patient</button>
+          </div>
+
+          <div class="queue-card queue-card-counts">
+            <span class="queue-card-label">Queue Summary</span>
+            <div class="queue-metrics">
+              <div><strong id="q-waiting-count">0</strong><span>Waiting</span></div>
+              <div><strong id="q-serving-count">0</strong><span>Serving</span></div>
+              <div><strong id="q-completed-count">0</strong><span>Done</span></div>
+            </div>
+            <button type="button" class="button button-outline reset-btn" id="reset-demo-btn">Reset Sample Data</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- WALK-IN CREATE / EDIT FORM & ALL APPOINTMENTS CRUD TABLE -->
+    <section class="section container" id="records-section" aria-labelledby="records-heading">
+      <div class="section-intro">
+        <p class="eyebrow">Appointments CRUD</p>
+        <h2 id="records-heading">Manage all patient bookings.</h2>
+      </div>
+
+      <!-- COMPACT WALK-IN / EDIT FORM -->
+      <form id="admin-booking-form" class="walkin-card" novalidate>
+        <div class="walkin-header">
+          <h3 id="admin-form-title">Add Walk-In Appointment</h3>
+          <span class="walkin-fee">Fee: <strong id="admin-fee-display">₱0</strong></span>
+        </div>
+
+        <div class="form-alert" id="admin-form-error" role="alert"></div>
+
+        <div class="walkin-grid">
+          <div class="form-field">
+            <label for="admin-name">Patient full name</label>
+            <input id="admin-name" type="text" placeholder="e.g. Pedro Reyes" required>
+          </div>
+
+          <div class="form-field">
+            <label for="admin-dept">Department</label>
+            <select id="admin-dept" required>
+              <option value="">Select department...</option>
+            </select>
+          </div>
+
+          <div class="form-field">
+            <label for="admin-doctor">Doctor</label>
+            <select id="admin-doctor">
+              <option value="Any Available Doctor">Any Available Doctor</option>
+            </select>
+          </div>
+
+          <div class="form-field">
+            <label for="admin-date">Date</label>
+            <input id="admin-date" type="date" required>
+          </div>
+
+          <div class="form-field">
+            <label for="admin-priority">Priority</label>
+            <select id="admin-priority">
+              <option value="Regular">Regular</option>
+              <option value="Priority">Priority</option>
+            </select>
+          </div>
+
+          <div class="walkin-actions">
+            <button type="submit" class="button header-book" id="admin-submit-btn">Add to Queue</button>
+            <button type="button" class="button button-outline header-book cancel-edit-btn" id="admin-cancel-btn">Cancel</button>
+          </div>
+        </div>
+      </form>
+
+      <!-- FILTER & SEARCH -->
+      <div class="crud-toolbar">
+        <div class="status-filter-row" id="status-filter-row" role="group" aria-label="Filter appointments by status"></div>
+        <div class="search-box">
+          <label for="queue-search" class="sr-only">Search appointments</label>
+          <input id="queue-search" type="search" placeholder="Search patient, queue #, dept, or doctor...">
+        </div>
+      </div>
+
+      <!-- ALL RECORDS TABLE -->
+      <div class="table-card">
+        <div class="table-header">
+          <h3>All Patient Records</h3>
+          <span class="records-count" id="records-count">Showing 0 records</span>
+        </div>
+        <div class="table-wrap">
+          <table class="records-table">
+            <thead>
+              <tr>
+                <th>Queue #</th>
+                <th>Patient</th>
+                <th>Department &amp; Doctor</th>
+                <th>Date &amp; Fee</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="appointments-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- DOCTORS ON-DUTY TOGGLE PANEL -->
+    <section class="section queue-section" id="doctors-panel" aria-labelledby="doctors-panel-heading">
+      <div class="container">
+        <div class="section-intro">
+          <p class="eyebrow">Doctor Availability</p>
+          <h2 id="doctors-panel-heading">Toggle doctor on-duty status.</h2>
+          <p>Changes here immediately update doctor availability on the public landing page and patient booking form.</p>
+        </div>
+        <div class="staff-doc-grid" id="doctor-status-grid"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-bottom">
+        <p>© <span id="year">2026</span> MedCare General Hospital — Staff &amp; Doctor Dashboard</p>
+        <p>Built with HTML, CSS &amp; Vanilla JavaScript</p>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

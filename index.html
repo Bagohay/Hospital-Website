@@ -3,124 +3,140 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="MedCare General Hospital — a JavaScript basics demo with departments, doctor filters, and appointment booking.">
-  <title>MedCare General Hospital — Book an Appointment</title>
+  <meta name="description" content="MedCare General Hospital — Online appointment booking, patient queuing, and clinic portal.">
+  <title>MedCare General Hospital — Online Appointments &amp; Queuing</title>
   <link rel="stylesheet" href="style.css">
-  <script src="script.js" defer></script>
+
+  <script src="js/data.js" defer></script>
+  <script src="js/factory.js" defer></script>
+  <script src="js/auth.js" defer></script>
+  <script src="js/hospitalSystem.js" defer></script>
+  <script src="js/helpers.js" defer></script>
+  <script src="js/landing.js" defer></script>
 </head>
 <body>
+  <!-- NAVIGATION HEADER -->
   <header class="site-header">
     <div class="container header-inner">
-      <a class="brand" href="#" aria-label="MedCare General home"><span class="brand-mark" aria-hidden="true">+</span>MedCare General</a>
+      <a class="brand" href="index.html" aria-label="MedCare General home">
+        <span class="brand-mark" aria-hidden="true">+</span>MedCare General
+      </a>
       <nav aria-label="Main navigation">
         <a href="#departments">Departments</a>
         <a href="#doctors">Doctors</a>
-        <a href="#appointment">Book Appointment</a>
+        <a href="#how-it-works">How It Works</a>
         <a href="#about">About</a>
       </nav>
-      <a class="button header-book" href="#appointment">Book Now</a>
+      <div class="header-actions" id="header-auth-actions">
+        <a class="button button-outline header-book" href="login.html">Login</a>
+        <a class="button header-book" href="login.html">Book Now</a>
+      </div>
     </div>
   </header>
 
   <main>
+    <!-- HERO & LIVE PUBLIC QUEUE SNAPSHOT -->
     <section class="hero container" aria-labelledby="hero-heading">
       <div class="hero-copy">
-        <h1 id="hero-heading">Care that runs on<br>clear, honest code.</h1>
-        <p>MedCare General is a demo hospital site built to show how <strong>variables</strong>, <strong>objects</strong>, <strong>arrays</strong>, and <strong>functions</strong> come together in a real interface — pure HTML, CSS, and JavaScript, no <br class="desktop-break">database.</p>
+        <h1 id="hero-heading">Compassionate care,<br>organized around you.</h1>
+        <p>Log in as a patient to book outpatient appointments and track your queue number live, or sign in as a doctor or admin to manage the clinic queue.</p>
         <div class="hero-actions">
-          <a class="button" href="#appointment">Book an appointment</a>
-          <a class="button button-outline" href="#doctors">Meet our doctors</a>
+          <a class="button" id="hero-book-btn" href="login.html">Book an Appointment</a>
+          <a class="button button-outline" href="login.html">Staff / Doctor Login</a>
         </div>
         <div class="system-status">
-          <svg class="heartbeat" viewBox="0 0 140 44" fill="none" aria-hidden="true"><path d="M1 23H24L33 11L41 35L49 6L58 27L66 23H139" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          <div><span class="status-label">System status</span><strong id="status-text">Checking outpatient hours…</strong></div>
+          <svg class="heartbeat" viewBox="0 0 140 44" fill="none" aria-hidden="true">
+            <path d="M1 23H24L33 11L41 35L49 6L58 27L66 23H139" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <div>
+            <span class="status-label">Clinic Status</span>
+            <strong id="status-text">Checking outpatient hours…</strong>
+          </div>
         </div>
       </div>
+
       <aside class="today-card" aria-labelledby="today-heading">
-        <h2 id="today-heading">Today at MedCare</h2>
+        <h2 id="today-heading">Today at MedCare (Live)</h2>
         <dl>
-          <div><dt>Patients seen today</dt><dd id="stat-patients">128</dd></div>
-          <div><dt>Doctors on duty</dt><dd id="stat-doctors">9</dd></div>
-          <div><dt>Beds available</dt><dd id="stat-beds">14</dd></div>
+          <div><dt>Now serving ticket</dt><dd id="stat-serving">—</dd></div>
+          <div><dt>Waiting in queue</dt><dd id="stat-waiting">0</dd></div>
+          <div><dt>Completed today</dt><dd id="stat-completed">0</dd></div>
+          <div><dt>Doctors available</dt><dd id="stat-doctors">0</dd></div>
           <div><dt>Today's date</dt><dd id="stat-date"></dd></div>
         </dl>
       </aside>
     </section>
 
+    <!-- HOW IT WORKS -->
+    <section class="section how-section" id="how-it-works" aria-labelledby="how-heading">
+      <div class="container">
+        <div class="section-intro">
+          <p class="eyebrow">Simple 3-Step Flow</p>
+          <h2 id="how-heading">Easy for patients. Fast for clinic staff.</h2>
+        </div>
+        <div class="card-grid">
+          <div class="step-card">
+            <span class="step-num">01</span>
+            <h3>Sign In or Register</h3>
+            <p>Patients can sign up in seconds. Doctors and clinic admins log in with their staff credentials.</p>
+          </div>
+          <div class="step-card">
+            <span class="step-num">02</span>
+            <h3>Book &amp; Get a Queue Ticket</h3>
+            <p>Pick a department, preferred doctor, date, and Regular or Priority lane to receive a queue number immediately.</p>
+          </div>
+          <div class="step-card">
+            <span class="step-num">03</span>
+            <h3>Track Live Queue Progress</h3>
+            <p>Staff call the next patient in priority order while patients monitor live status and manage their own bookings.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- DEPARTMENTS -->
     <section class="section departments container" id="departments" aria-labelledby="departments-heading">
       <div class="section-intro">
         <p class="eyebrow">Departments</p>
-        <h2 id="departments-heading">Every department, one array.</h2>
-        <p>The cards below aren't typed into the HTML one by one — they're generated by looping over a single JavaScript array of department objects.</p>
+        <h2 id="departments-heading">Specialized care for every stage of life.</h2>
+        <p>View standard consultation fees or click <strong>Book →</strong> to log in and pre-select that department.</p>
       </div>
       <div class="card-grid" id="dept-grid"></div>
     </section>
 
+    <!-- DOCTORS -->
     <section class="section doctors" id="doctors" aria-labelledby="doctors-heading">
       <div class="container">
         <div class="section-intro">
-          <h2 class="eyebrow" id="doctors-heading">Our doctors</h2>
-          <div class="doctor-heading-space" aria-hidden="true"></div>
-          <p>Each doctor is stored as an object inside an array. Clicking a filter runs a function that checks each doctor's <code>specialty</code> property and rebuilds the list.</p>
+          <p class="eyebrow">Our Doctors</p>
+          <h2 id="doctors-heading">Experienced physicians ready to help.</h2>
+          <p>Filter our medical team by specialty and check who is available for consultations today.</p>
         </div>
         <div class="filter-row" id="filter-row" role="group" aria-label="Filter doctors by specialty"></div>
         <div class="card-grid" id="doctor-grid" aria-live="polite"></div>
       </div>
     </section>
-
-    <section class="section appointment container" id="appointment" aria-labelledby="appointment-heading">
-      <div class="section-intro">
-        <p class="eyebrow">Book an appointment</p>
-        <h2 id="appointment-heading">Fill the form. Watch the functions run.</h2>
-        <p>Choosing a department calls a function that looks up its consultation fee. Submitting calls a validation function, then builds a <code>booking</code> object from your answers — no server involved.</p>
-      </div>
-      <div class="booking-layout">
-        <form id="appointment-form" class="booking-form" novalidate>
-          <div class="form-field" id="field-name">
-            <label for="patient-name">Full name</label>
-            <input id="patient-name" name="patientName" type="text" placeholder="e.g. Juan Dela Cruz" autocomplete="name" aria-describedby="name-error" required>
-            <span class="field-error" id="name-error">Please enter your full name.</span>
-          </div>
-          <div class="form-field" id="field-dept">
-            <label for="patient-dept">Department</label>
-            <select id="patient-dept" name="department" aria-describedby="dept-error" required><option value="">Select a department...</option></select>
-            <span class="field-error" id="dept-error">Please select a department.</span>
-          </div>
-          <div class="form-field" id="field-date">
-            <label for="patient-date">Preferred date</label>
-            <input id="patient-date" name="date" type="date" aria-describedby="date-error" required>
-            <span class="field-error" id="date-error">Please choose a date.</span>
-          </div>
-          <div class="fee-estimate"><span>Estimated consultation fee</span><strong id="fee-display" aria-live="polite">₱0</strong></div>
-          <button class="button confirm-button" type="submit">Confirm booking</button>
-        </form>
-        <aside class="booking-summary" aria-labelledby="summary-heading">
-          <h3 id="summary-heading">Booking summary</h3>
-          <p class="summary-subtitle">Built live from the form using a JS object</p>
-          <div id="booking-result" aria-live="polite">
-            <p class="summary-empty" id="confirm-empty">Your booking details will appear here once confirmed.</p>
-            <div class="confirm-body" id="confirm-body">
-              <dl class="summary-details">
-                <div class="summary-row"><dt>Patient</dt><dd id="c-name"></dd></div>
-                <div class="summary-row"><dt>Department</dt><dd id="c-dept"></dd></div>
-                <div class="summary-row"><dt>Date</dt><dd id="c-date"></dd></div>
-                <div class="summary-row"><dt>Fee</dt><dd id="c-fee" class="fee"></dd></div>
-              </dl>
-              <p class="booking-ref" id="c-id"></p>
-            </div>
-          </div>
-        </aside>
-      </div>
-    </section>
   </main>
 
+  <!-- FOOTER -->
   <footer class="site-footer" id="about">
     <div class="container">
       <div class="footer-top">
-        <div><h2>MedCare General Hospital</h2><p>123 Rizal Avenue, Lapu-Lapu City, Cebu</p></div>
-        <div><p>Open 24/7 for emergencies</p><p>Outpatient hours: 7:00 AM – 7:00 PM</p></div>
+        <div>
+          <h2>MedCare General Hospital</h2>
+          <p>123 Rizal Avenue, Lapu-Lapu City, Cebu</p>
+          <p>Hotline: (032) 555-0199 • care@medcaregeneral.ph</p>
+        </div>
+        <div>
+          <p><strong>Emergency Care:</strong> Open 24/7</p>
+          <p><strong>Outpatient Clinics:</strong> 7:00 AM – 7:00 PM Daily</p>
+          <p><strong>Queue Policy:</strong> Priority lanes for Senior Citizens, PWDs, and urgent cases.</p>
+        </div>
       </div>
-      <div class="footer-bottom"><p>© <span id="year">2026</span> MedCare General — JavaScript Basic course demo</p><p>Built with HTML, CSS &amp; JavaScript</p></div>
+      <div class="footer-bottom">
+        <p>© <span id="year">2026</span> MedCare General Hospital — Patient Booking &amp; Queuing System</p>
+        <p>Built with HTML, CSS &amp; Vanilla JavaScript</p>
+      </div>
     </div>
   </footer>
 </body>

@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Sign in to MedCare General Hospital as a Patient, Doctor, or Admin.">
+  <title>Login — MedCare General Hospital</title>
+  <link rel="stylesheet" href="style.css">
+
+  <script src="js/data.js" defer></script>
+  <script src="js/factory.js" defer></script>
+  <script src="js/auth.js" defer></script>
+  <script src="js/helpers.js" defer></script>
+  <script src="js/login.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html" aria-label="MedCare General home">
+        <span class="brand-mark" aria-hidden="true">+</span>MedCare General
+      </a>
+      <a class="button button-outline header-book" href="index.html">← Back to Home</a>
+    </div>
+  </header>
+
+  <main class="auth-page container">
+    <div class="auth-single">
+      <!-- LOGIN / PATIENT REGISTER CARD -->
+      <section class="auth-card" aria-labelledby="auth-heading">
+        <h1 id="auth-heading" class="auth-title">Portal Access</h1>
+        <p class="auth-subtitle">Sign in as a <strong>Patient</strong>, <strong>Doctor</strong>, or <strong>Admin</strong> — or create a new patient account.</p>
+
+        <!-- Shown if someone is already logged in -->
+        <div class="session-notice" id="session-notice" role="status">
+          <p id="session-notice-text"></p>
+          <div class="session-notice-actions">
+            <a class="button header-book" id="continue-portal-link" href="patient.html">Go to My Portal</a>
+            <button type="button" class="button button-outline header-book" id="switch-account-btn">Logout / Switch</button>
+          </div>
+        </div>
+
+        <!-- Tabs: Sign In vs Patient Sign Up -->
+        <div class="auth-tabs" role="tablist">
+          <button type="button" class="auth-tab active" id="tab-login" role="tab">Sign In</button>
+          <button type="button" class="auth-tab" id="tab-register" role="tab">Patient Sign Up</button>
+        </div>
+
+        <!-- LOGIN FORM -->
+        <form id="login-form" novalidate>
+          <div class="form-alert" id="login-error" role="alert"></div>
+
+          <div class="form-field">
+            <label for="login-username">Username</label>
+            <input id="login-username" type="text" placeholder="Enter username" autocomplete="username" required>
+          </div>
+
+          <div class="form-field">
+            <label for="login-password">Password</label>
+            <input id="login-password" type="password" placeholder="Enter password" autocomplete="current-password" required>
+          </div>
+
+          <button class="button full-width" type="submit">Sign In</button>
+        </form>
+
+        <!-- PATIENT SIGN-UP FORM -->
+        <form id="register-form" class="hidden" novalidate>
+          <div class="form-alert" id="register-error" role="alert"></div>
+
+          <div class="form-field">
+            <label for="reg-name">Full name</label>
+            <input id="reg-name" type="text" placeholder="e.g. Maria Santos" autocomplete="name" required>
+          </div>
+
+          <div class="form-field">
+            <label for="reg-username">Choose username</label>
+            <input id="reg-username" type="text" placeholder="e.g. mariasantos" autocomplete="username" required>
+          </div>
+
+          <div class="form-field">
+            <label for="reg-password">Create password</label>
+            <input id="reg-password" type="password" placeholder="At least 4 characters" autocomplete="new-password" required>
+          </div>
+
+          <button class="button full-width" type="submit">Create Patient Account</button>
+        </form>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-bottom">
+        <p>© <span id="year">2026</span> MedCare General Hospital — Portal Access</p>
+        <p>Outpatient Hours: 7:00 AM – 7:00 PM</p>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

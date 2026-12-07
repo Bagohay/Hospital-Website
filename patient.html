@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Patient Portal — Book appointments, view your queue ticket, and manage your bookings.">
+  <title>Patient Portal — MedCare General Hospital</title>
+  <link rel="stylesheet" href="style.css">
+
+  <script src="js/data.js" defer></script>
+  <script src="js/factory.js" defer></script>
+  <script src="js/auth.js" defer></script>
+  <script src="js/hospitalSystem.js" defer></script>
+  <script src="js/helpers.js" defer></script>
+  <script src="js/patient.js" defer></script>
+</head>
+<body>
+  <!-- PORTAL HEADER -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html" aria-label="MedCare General home">
+        <span class="brand-mark" aria-hidden="true">+</span>MedCare General
+      </a>
+      <nav aria-label="Patient navigation">
+        <a href="index.html">Home</a>
+        <a href="#book-section">Book Visit</a>
+        <a href="#my-appointments">My Bookings</a>
+      </nav>
+      <div class="header-actions">
+        <span class="user-pill">Patient: <strong id="user-greeting"></strong></span>
+        <button type="button" class="button button-outline header-book" id="logout-btn">Logout</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- WELCOME & READ-ONLY LIVE QUEUE BANNER -->
+    <section class="portal-hero container">
+      <div class="portal-hero-top">
+        <div>
+          <p class="eyebrow">Patient Portal</p>
+          <h1>Welcome, <span id="welcome-name">Patient</span>.</h1>
+          <p class="portal-sub">Book an outpatient visit below, get an instant queue ticket, and track your bookings anytime.</p>
+        </div>
+      </div>
+
+      <div class="portal-stats-row">
+        <div class="portal-stat-card portal-stat-dark">
+          <span>Now Serving (Live)</span>
+          <strong id="portal-now-serving">—</strong>
+        </div>
+        <div class="portal-stat-card">
+          <span>Total Waiting in Clinic</span>
+          <strong id="portal-waiting-total">0</strong>
+        </div>
+        <div class="portal-stat-card">
+          <span>My Active Bookings</span>
+          <strong id="portal-my-active">0</strong>
+        </div>
+      </div>
+    </section>
+
+    <!-- SIMPLE BOOKING FORM + TICKET -->
+    <section class="section container" id="book-section" aria-labelledby="booking-heading">
+      <div class="section-intro">
+        <p class="eyebrow">Book Appointment</p>
+        <h2 id="booking-heading">Reserve your consultation slot.</h2>
+      </div>
+
+      <div class="booking-layout">
+        <form id="appointment-form" class="booking-form" novalidate>
+          <div class="edit-banner" id="edit-banner" role="status">
+            <span id="edit-banner-text">Editing appointment</span>
+          </div>
+
+          <div class="form-field" id="field-name">
+            <label for="patient-name">Patient full name</label>
+            <input id="patient-name" type="text" placeholder="e.g. Juan Dela Cruz" required>
+            <span class="field-error">Please enter the patient's full name.</span>
+          </div>
+
+          <div class="form-row">
+            <div class="form-field" id="field-dept">
+              <label for="patient-dept">Department</label>
+              <select id="patient-dept" required>
+                <option value="">Select a department...</option>
+              </select>
+              <span class="field-error">Please select a department.</span>
+            </div>
+
+            <div class="form-field">
+              <label for="patient-doctor">Preferred doctor</label>
+              <select id="patient-doctor">
+                <option value="Any Available Doctor">Any Available Doctor</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-field" id="field-date">
+              <label for="patient-date">Preferred date</label>
+              <input id="patient-date" type="date" required>
+              <span class="field-error">Please choose a date.</span>
+            </div>
+
+            <div class="form-field">
+              <label for="patient-priority">Queue priority</label>
+              <select id="patient-priority">
+                <option value="Regular">Regular</option>
+                <option value="Priority">Priority (Senior / PWD / Urgent)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="fee-estimate">
+            <span>Estimated consultation fee</span>
+            <strong id="fee-display" aria-live="polite">₱0</strong>
+          </div>
+
+          <div class="form-actions">
+            <button class="button confirm-button" id="submit-btn" type="submit">Confirm Booking</button>
+            <button class="button button-outline cancel-edit-btn" id="cancel-edit-btn" type="button">Cancel Edit</button>
+          </div>
+        </form>
+
+        <!-- INSTANT QUEUE TICKET -->
+        <aside class="booking-summary" aria-labelledby="ticket-heading">
+          <h3 id="ticket-heading">My Latest Queue Ticket</h3>
+          <p class="summary-subtitle" id="ticket-note">Your ticket will appear here after booking</p>
+          <div aria-live="polite">
+            <p class="summary-empty" id="confirm-empty">Submit the form to receive your queue number and appointment summary.</p>
+            <div class="confirm-body" id="confirm-body">
+              <div class="ticket-header">
+                <span class="ticket-label">Queue Number</span>
+                <strong class="ticket-badge" id="ticket-badge">Q-001</strong>
+              </div>
+              <dl class="summary-details">
+                <div class="summary-row"><dt>Patient</dt><dd id="c-name"></dd></div>
+                <div class="summary-row"><dt>Department</dt><dd id="c-dept"></dd></div>
+                <div class="summary-row"><dt>Doctor</dt><dd id="c-doctor"></dd></div>
+                <div class="summary-row"><dt>Date</dt><dd id="c-date"></dd></div>
+                <div class="summary-row"><dt>Priority</dt><dd id="c-priority"></dd></div>
+                <div class="summary-row"><dt>Fee</dt><dd id="c-fee" class="fee"></dd></div>
+              </dl>
+              <p class="booking-ref" id="c-id"></p>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- MY APPOINTMENTS (PATIENT OWN CRUD) -->
+    <section class="section queue-section" id="my-appointments" aria-labelledby="my-bookings-heading">
+      <div class="container">
+        <div class="section-intro">
+          <p class="eyebrow">My Appointments</p>
+          <h2 id="my-bookings-heading">Track, edit, or cancel your bookings.</h2>
+          <p>You can edit or cancel any booking while its status is still <strong>Waiting</strong>.</p>
+        </div>
+
+        <div class="table-card">
+          <div class="table-header">
+            <h3>My Queue Records</h3>
+            <span class="records-count" id="my-records-count">0 appointments</span>
+          </div>
+          <div class="table-wrap">
+            <table class="records-table">
+              <thead>
+                <tr>
+                  <th>Queue #</th>
+                  <th>Patient</th>
+                  <th>Department &amp; Doctor</th>
+                  <th>Date &amp; Fee</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="my-appointments-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-bottom">
+        <p>© <span id="year">2026</span> MedCare General Hospital — Patient Portal</p>
+        <p>Outpatient Hours: 7:00 AM – 7:00 PM</p>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>
